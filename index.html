@@ -50,6 +50,20 @@
       var progressFill = document.querySelector("#unity-progress-fill");
       var progressText = document.querySelector("#unity-progress-text");
       var fullscreenButton = document.querySelector("#unity-fullscreen-button");
+      var english = true;
+      window.chibiLanguage = function (language) {
+        english = language !== "tr";
+        document.documentElement.lang = english ? "en" : "tr";
+        loading.setAttribute("aria-label", english ? "Loading" : "Yükleniyor");
+        fullscreenButton.title = english ? "Fullscreen" : "Tam ekran";
+        fullscreenButton.setAttribute("aria-label", fullscreenButton.title);
+        document.querySelector("#ios-home-hint span").textContent = english
+          ? "For fullscreen, tap Share ▸ Add to Home Screen" : "Tam ekran için: Paylaş ▸ Ana Ekrana Ekle";
+      };
+      var initialLanguage;
+      try { initialLanguage = localStorage.getItem("chibi.language.v1"); } catch (_) {}
+      window.chibiLanguage(initialLanguage || (navigator.language.toLowerCase().startsWith("tr") ? "tr" : "en"));
+      progressText.textContent = english ? "Loading… 0%" : "Yükleniyor… 0%";
 
       // Mobil algılama: telefon/tablet UA'sı + masaüstü kılığındaki iPadOS.
       var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) ||
@@ -180,7 +194,7 @@
       function setProgress(progress) {
         var pct = Math.max(0, Math.min(100, Math.round(100 * progress)));
         progressFill.style.width = pct + "%";
-        progressText.textContent = "Yükleniyor… " + pct + "%";
+        progressText.textContent = (english ? "Loading… " : "Yükleniyor… ") + pct + "%";
         loading.setAttribute("aria-valuenow", String(pct));
       }
 
@@ -196,13 +210,13 @@
           updateFullscreenButton();
           setTimeout(maybeShowIosHomeHint, 800);
         }).catch(function (message) {
-          progressText.textContent = "Oyun yüklenemedi.";
+          progressText.textContent = english ? "Could not load game." : "Oyun yüklenemedi.";
           unityShowBanner(String(message), "error");
         });
       };
       script.onerror = function () {
-        progressText.textContent = "Oyun yüklenemedi.";
-        unityShowBanner("Yükleyici bulunamadı: " + loaderUrl, "error");
+        progressText.textContent = english ? "Could not load game." : "Oyun yüklenemedi.";
+        unityShowBanner((english ? "Loader not found: " : "Yükleyici bulunamadı: ") + loaderUrl, "error");
       };
 
       document.body.appendChild(script);
